@@ -1,0 +1,23 @@
+name: SMTP Email CI
+
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  send-email:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get code
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t smtp-mail .
+
+      - name: Run container (send email)
+        run: |
+          docker run \
+          -e FROM_EMAIL=${{ secrets.FROM_EMAIL }} \
+          -e EMAIL_PASSWORD=${{ secrets.EMAIL_PASSWORD }} \
+          smtp-mail
