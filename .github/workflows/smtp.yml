@@ -1,23 +1,25 @@
-name: SMTP Email CI
+name: SMTP CI with Security Check
 
 on:
   push:
     branches: [ "main" ]
 
 jobs:
-  send-email:
+  ci-pipeline:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Get code
+      
+      - name: Checkout repository
         uses: actions/checkout@v4
+
+     
+      - name: Security scan (filesystem)
+        uses: aquasecurity/trivy-action@0.24.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          severity: HIGH,CRITICAL
 
       - name: Build Docker image
         run: docker build -t smtp-mail .
-
-      - name: Run container (send email)
-        run: |
-          docker run \
-          -e FROM_EMAIL=${{ secrets.FROM_EMAIL }} \
-          -e EMAIL_PASSWORD=${{ secrets.EMAIL_PASSWORD }} \
-          smtp-mail
